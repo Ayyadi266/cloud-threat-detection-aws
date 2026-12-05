@@ -1,0 +1,338 @@
+[
+  {
+    "id": "S1",
+    "name": "CloudTrail stopped",
+    "mitre": "T1562.008",
+    "rules": [
+      "100103"
+    ],
+    "start": "2026-12-05T15:05:29+00:00",
+    "end": "2026-12-05T15:05:50+00:00",
+    "status": "executed",
+    "note": "StopLogging with lab-dev-user key; logging restarted after 15 s",
+    "clock_offset_s": 20,
+    "found": {
+      "100103": {
+        "alert_time": "2026-12-05T15:08:48+00:00",
+        "event_time": "2026-12-05T15:05:11Z",
+        "delay_s": 219,
+        "pipeline_s": 217
+      }
+    },
+    "missed": []
+  },
+  {
+    "id": "S2",
+    "name": "IAM admin backdoor user",
+    "mitre": "T1136.003, T1098.003",
+    "rules": [
+      "100105",
+      "100106",
+      "100104"
+    ],
+    "start": "2026-12-05T15:05:55+00:00",
+    "end": "2026-12-05T15:06:10+00:00",
+    "status": "executed",
+    "note": "temporary admin user and key created, then deleted",
+    "clock_offset_s": 20,
+    "found": {
+      "100106": {
+        "alert_time": "2026-12-05T15:10:48+00:00",
+        "event_time": "2026-12-05T15:05:38Z",
+        "delay_s": 314,
+        "pipeline_s": 311
+      },
+      "100104": {
+        "alert_time": "2026-12-05T15:10:48+00:00",
+        "event_time": "2026-12-05T15:05:41Z",
+        "delay_s": 314,
+        "pipeline_s": 308
+      },
+      "100105": {
+        "alert_time": "2026-12-05T15:10:48+00:00",
+        "event_time": "2026-12-05T15:05:36Z",
+        "delay_s": 314,
+        "pipeline_s": 313
+      }
+    },
+    "missed": []
+  },
+  {
+    "id": "S3",
+    "name": "Instance credential theft (IMDS)",
+    "mitre": "T1552.005",
+    "rules": [
+      "100113"
+    ],
+    "start": "2026-12-05T15:06:15+00:00",
+    "end": "2026-12-05T15:06:20+00:00",
+    "status": "executed",
+    "note": "role credentials read over IMDSv1 and used from outside AWS (ListBuckets)",
+    "clock_offset_s": 20,
+    "found": {
+      "100113": {
+        "alert_time": "2026-12-05T15:08:48+00:00",
+        "event_time": "2026-12-05T15:05:59Z",
+        "delay_s": 173,
+        "pipeline_s": 169
+      }
+    },
+    "missed": []
+  },
+  {
+    "id": "S4",
+    "name": "Bucket exposure and object read",
+    "mitre": "T1530",
+    "rules": [
+      "100107",
+      "100108"
+    ],
+    "start": "2026-12-05T15:27:27+00:00",
+    "end": "2026-12-05T15:27:38+00:00",
+    "status": "executed",
+    "note": "public policy written, object read with dev key, anonymous read HTTP 200",
+    "clock_offset_s": 20,
+    "found": {
+      "100108": {
+        "alert_time": "2026-12-05T15:32:55+00:00",
+        "event_time": "2026-12-05T15:27:16Z",
+        "delay_s": 348,
+        "pipeline_s": 339
+      },
+      "100107": {
+        "alert_time": "2026-12-05T15:32:55+00:00",
+        "event_time": "2026-12-05T15:27:14Z",
+        "delay_s": 348,
+        "pipeline_s": 341
+      }
+    },
+    "missed": []
+  },
+  {
+    "id": "S5",
+    "name": "SSH brute force",
+    "mitre": "T1110.001",
+    "rules": [
+      "100116"
+    ],
+    "start": "2026-12-05T15:06:41+00:00",
+    "end": "2026-12-05T15:07:04+00:00",
+    "status": "executed",
+    "note": "hydra, 20 attempts: Hydra (https://github.com/vanhauser-thc/thc-hydra) finished at 2026-12-05 16:06:42",
+    "clock_offset_s": 20,
+    "found": {
+      "100116": {
+        "alert_time": "2026-12-05T15:06:25+00:00",
+        "event_time": null,
+        "delay_s": 5,
+        "pipeline_s": null
+      }
+    },
+    "missed": []
+  },
+  {
+    "id": "S6",
+    "name": "Cryptominer process (marker)",
+    "mitre": "T1496",
+    "rules": [
+      "100117"
+    ],
+    "start": "2026-12-05T15:07:09+00:00",
+    "end": "2026-12-05T15:07:12+00:00",
+    "status": "executed",
+    "note": "harmless copy of sleep named xmrig executed on lab-web",
+    "clock_offset_s": 20,
+    "found": {
+      "100117": {
+        "alert_time": "2026-12-05T15:06:49+00:00",
+        "event_time": null,
+        "delay_s": 1,
+        "pipeline_s": null
+      }
+    },
+    "missed": []
+  },
+  {
+    "id": "S7",
+    "name": "Shell in container",
+    "mitre": "T1609",
+    "rules": [
+      "100118"
+    ],
+    "start": "2026-12-05T15:07:17+00:00",
+    "end": "2026-12-05T15:07:21+00:00",
+    "status": "executed",
+    "note": "kubectl exec of a shell in an unprivileged pod",
+    "clock_offset_s": 20,
+    "found": {
+      "100118": {
+        "alert_time": "2026-12-05T15:07:01+00:00",
+        "event_time": null,
+        "delay_s": 5,
+        "pipeline_s": null
+      }
+    },
+    "missed": []
+  },
+  {
+    "id": "S8",
+    "name": "Container escape (nsenter)",
+    "mitre": "T1611",
+    "rules": [
+      "100119"
+    ],
+    "start": "2026-12-05T15:07:26+00:00",
+    "end": "2026-12-05T15:07:28+00:00",
+    "status": "executed",
+    "note": "nsenter from a privileged pod returned host name ip-10-42-1-131",
+    "clock_offset_s": 20,
+    "found": {
+      "100119": {
+        "alert_time": "2026-12-05T15:07:07+00:00",
+        "event_time": null,
+        "delay_s": 2,
+        "pipeline_s": null
+      }
+    },
+    "missed": []
+  },
+  {
+    "id": "S9",
+    "name": "IAM and infrastructure enumeration",
+    "mitre": "T1087.004, T1580",
+    "rules": [
+      "100109",
+      "100110"
+    ],
+    "start": "2026-12-05T15:07:33+00:00",
+    "end": "2026-12-05T15:07:55+00:00",
+    "status": "executed",
+    "note": "IAM authorization dump and instance discovery",
+    "clock_offset_s": 20,
+    "found": {
+      "100110": {
+        "alert_time": "2026-12-05T15:08:48+00:00",
+        "event_time": "2026-12-05T15:07:33Z",
+        "delay_s": 95,
+        "pipeline_s": 75
+      },
+      "100109": {
+        "alert_time": "2026-12-05T15:10:48+00:00",
+        "event_time": "2026-12-05T15:07:31Z",
+        "delay_s": 216,
+        "pipeline_s": 198
+      }
+    },
+    "missed": []
+  },
+  {
+    "id": "S10",
+    "name": "Security group opened to the world",
+    "mitre": "T1562.007",
+    "rules": [
+      "100114"
+    ],
+    "start": "2026-12-05T15:08:00+00:00",
+    "end": "2026-12-05T15:08:12+00:00",
+    "status": "executed",
+    "note": "unattached security group opened to 0.0.0.0/0, then deleted",
+    "clock_offset_s": 20,
+    "found": {
+      "100114": {
+        "alert_time": "2026-12-05T15:08:48+00:00",
+        "event_time": "2026-12-05T15:07:47Z",
+        "delay_s": 68,
+        "pipeline_s": 61
+      }
+    },
+    "missed": []
+  },
+  {
+    "id": "S11",
+    "name": "Activity in unused region",
+    "mitre": "T1535",
+    "rules": [
+      "100111"
+    ],
+    "start": "2026-12-05T15:08:17+00:00",
+    "end": "2026-12-05T15:08:20+00:00",
+    "status": "executed",
+    "note": "dry run in eu-west-1: VsjSc_32okj9jS_2JauW95ag_EDWmtRGua8PMhQBtg--nB6VN906_pq_6ZIGE9w3_3H-7wbEvioivnd2W7SKND_44g",
+    "clock_offset_s": 20,
+    "found": {
+      "100111": {
+        "alert_time": "2026-12-05T15:13:47+00:00",
+        "event_time": "2026-12-05T15:07:59Z",
+        "delay_s": 351,
+        "pipeline_s": 349
+      }
+    },
+    "missed": []
+  },
+  {
+    "id": "S12",
+    "name": "GPU instance request",
+    "mitre": "T1496",
+    "rules": [
+      "100112"
+    ],
+    "start": "2026-12-05T15:08:25+00:00",
+    "end": "2026-12-05T15:08:29+00:00",
+    "status": "executed",
+    "note": "g4dn.xlarge dry run (nothing launched):  calling the RunInstances operation: Request would have succeeded, but DryRun flag is set.",
+    "clock_offset_s": 20,
+    "found": {
+      "100112": {
+        "alert_time": "2026-12-05T15:08:48+00:00",
+        "event_time": "2026-12-05T15:08:08Z",
+        "delay_s": 43,
+        "pipeline_s": 40
+      }
+    },
+    "missed": []
+  },
+  {
+    "id": "S13",
+    "name": "GuardDuty detector deletion attempt",
+    "mitre": "T1562.001",
+    "rules": [
+      "100115"
+    ],
+    "start": "2026-12-05T15:08:34+00:00",
+    "end": "2026-12-05T15:08:40+00:00",
+    "status": "executed",
+    "note": "DeleteDetector attempt: denied by SCP",
+    "clock_offset_s": 20,
+    "found": {
+      "100115": {
+        "alert_time": "2026-12-05T15:13:47+00:00",
+        "event_time": "2026-12-05T15:08:18Z",
+        "delay_s": 334,
+        "pipeline_s": 330
+      }
+    },
+    "missed": []
+  },
+  {
+    "id": "S14",
+    "name": "End-to-end response (playbook 01)",
+    "mitre": "T1098.001",
+    "rules": [
+      "100104"
+    ],
+    "start": "2026-12-05T15:27:43+00:00",
+    "end": "2026-12-05T15:33:50+00:00",
+    "status": "executed",
+    "note": "new key disabled automatically after 362 s",
+    "clock_offset_s": 20,
+    "found": {
+      "100104": {
+        "alert_time": "2026-12-05T15:32:55+00:00",
+        "event_time": "2026-12-05T15:27:25Z",
+        "delay_s": 332,
+        "pipeline_s": 330
+      }
+    },
+    "missed": []
+  }
+]

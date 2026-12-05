@@ -1,0 +1,116 @@
+# Configure lab hosts: Falco (process sensor) and Wazuh agent on both hosts,
+# plus deliberately weak SSH settings for the brute-force scenario.
+#
+# Run: ansible-playbook -i inventory.ini site.yml -e wazuh_manager=<manager_private_ip>
+
+- name: Lab hosts
+  hosts: lab_hosts
+  become: true
+  vars:
+    wazuh_version: "4.14.11-1"
+
+  tasks:
+    - name: Install base packages
+      ansible.builtin.apt:
+        name: [curl, gnupg, apt-transport-https]
+        state: present
+        update_cache: true
+        lock_timeout: 300
+
+    - name: Allow password SSH login (lab weakness; must sort before the cloud-init drop-in)
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/00-pfa-lab.conf
+        content: "PasswordAuthentication yes\n"
+        mode: "0644"
+      notify: Restart ssh
+
+    - name: Add Falco and Wazuh repositories
+      ansible.builtin.shell: |
+        set -e
+        curl -fsSL https://falco.org/repo/falcosecurity-packages.asc | gpg --dearmor --yes -o /usr/share/keyrings/falco-archive-keyring.gpg
+        echo "deb [signed-by=/usr/share/keyrings/falco-archive-keyring.gpg] https://download.falco.org/packages/deb stable main" > /etc/apt/sources.list.d/falcosecurity.list
+        curl -fsSL https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --dearmor --yes -o /usr/share/keyrings/wazuh.gpg
+        echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list
+      args:
+        creates: /etc/apt/sources.list.d/wazuh.list
+
+    - name: Install Falco
+      ansible.builtin.apt:
+        name: falco
+        state: present
+        update_cache: true
+        lock_timeout: 300
+      environment:
+        FALCO_FRONTEND: noninteractive
+        FALCO_DRIVER_CHOICE: modern_ebpf
+
+    - name: Falco JSON output to a file the agent reads
+      ansible.builtin.copy:
+        dest: /etc/falco/config.d/99-pfa.yaml
+        content: |
+          json_output: true
+          rule_matching: all
+          file_output:
+            enabled: true
+            keep_alive: false
+            filename: /var/log/falco_events.json
+        mode: "0644"
+      notify: Restart falco
+
+    - name: Falco sensor rule for the process-based Sigma rules
+      ansible.builtin.copy:
+        src: files/pfa_falco_rules.yaml
+        dest: /etc/falco/rules.d/pfa_falco_rules.yaml
+        mode: "0644"
+      notify: Restart falco
+
+    - name: Enable Falco
+      ansible.builtin.service:
+        name: falco-modern-bpf
+        state: started
+        enabled: true
+
+    - name: Install Wazuh agent (same version as the manager)
+      ansible.builtin.apt:
+        name: "wazuh-agent={{ wazuh_version }}"
+        state: present
+        lock_timeout: 300
+      environment:
+        WAZUH_MANAGER: "{{ wazuh_manager }}"
+        WAZUH_AGENT_NAME: "{{ inventory_hostname }}"
+
+    - name: Ship Falco events to Wazuh
+      ansible.builtin.blockinfile:
+        path: /var/ossec/etc/ossec.conf
+        marker: "<!-- {mark} PFA falco -->"
+        block: |
+          <ossec_config>
+            <localfile>
+              <log_format>json</log_format>
+              <location>/var/log/falco_events.json</location>
+            </localfile>
+          </ossec_config>
+      notify: Restart agent
+
+    - name: Enable Wazuh agent
+      ansible.builtin.systemd:
+        name: wazuh-agent
+        state: started
+        enabled: true
+        daemon_reload: true
+
+  handlers:
+    - name: Restart ssh
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
+
+    - name: Restart falco
+      ansible.builtin.service:
+        name: falco-modern-bpf
+        state: restarted
+
+    - name: Restart agent
+      ansible.builtin.service:
+        name: wazuh-agent
+        state: restarted

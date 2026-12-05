@@ -1,0 +1,23 @@
+title: SSH Brute Force Attempts
+id: 3f2a0001-0000-4000-8000-000000000016
+status: experimental
+description: Repeated failed SSH password logins. Alert threshold is set in the SIEM (for example more than 10 failures from one source IP in 5 minutes).
+references:
+    - https://attack.mitre.org/techniques/T1110/001/
+author: PFA team
+date: 2026/12/05
+logsource:
+    product: linux
+    service: auth
+detection:
+    selection:
+        message|contains:
+            - 'Failed password for'
+            - 'Invalid user'
+    condition: selection
+falsepositives:
+    - Users mistyping their password
+level: medium
+tags:
+    - attack.credential_access
+    - attack.t1110.001

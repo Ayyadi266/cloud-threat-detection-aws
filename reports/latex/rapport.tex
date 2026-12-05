@@ -1,0 +1,587 @@
+% Rapport de projet -- module Securite en Cloud -- EMSI Rabat
+% Compilation : pdflatex rapport.tex  (deux passes pour la table des matieres)
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{bleu}{RGB}{20,60,120}
+\definecolor{gris}{RGB}{245,245,245}
+
+\lstset{basicstyle=\ttfamily\footnotesize, backgroundcolor=\color{gris}, frame=single,
+        breaklines=true, columns=fullflexible, keepspaces=true, showstringspaces=false}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Sécurité en Cloud}
+\fancyhead[R]{\small EMSI Rabat -- 5IIR CIIR 3}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\setlength{\emergencystretch}{3em}
+
+% Capture d'ecran : affiche l'image si elle existe, sinon un cadre a completer.
+\newcommand{\capture}[2]{%
+  \begin{figure}[htbp]
+    \centering
+    \IfFileExists{figures/#1.png}
+      {\includegraphics[width=0.92\linewidth]{figures/#1.png}}
+      {\fbox{\begin{minipage}[c][4cm][c]{0.88\linewidth}\centering
+        Capture à insérer : \texttt{figures/#1.png}\end{minipage}}}
+    \caption{#2}
+  \end{figure}}
+
+\begin{document}
+
+% ---------------------------------------------------------------- Page de garde
+\begin{titlepage}
+  \centering
+  {\Large \textbf{École Marocaine des Sciences de l'Ingénieur}\par}
+  \vspace{0.2cm}
+  {\large EMSI -- Rabat\par}
+  \vspace{0.2cm}
+  {\large 5IIR -- CIIR, groupe 3\par}
+  \vspace{2cm}
+  {\large Module : \textbf{Sécurité en Cloud}\par}
+  \vspace{1cm}
+  {\color{bleu}\rule{\linewidth}{1.2pt}\par}
+  \vspace{0.5cm}
+  {\LARGE\bfseries Conception d'une plateforme de supervision et de détection des menaces dans le Cloud\par}
+  \vspace{0.5cm}
+  {\color{bleu}\rule{\linewidth}{1.2pt}\par}
+  \vspace{2.5cm}
+  \begin{minipage}[t]{0.47\textwidth}
+    \textbf{Réalisé par (binôme) :}\\[0.2cm]
+    Mohammed AYYADI\\
+    Soufiane LAHFIA
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.47\textwidth}
+    \raggedleft
+    \textbf{Encadré par :}\\[0.2cm]
+    Pr. JAADOUNI Hatim
+  \end{minipage}
+  \vfill
+  {\large Année universitaire 2026--2027\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+Nous remercions le Pr.~JAADOUNI Hatim pour son encadrement et ses orientations, ainsi que l'ensemble du corps enseignant de l'EMSI Rabat pour la formation reçue.
+
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+La migration des applications vers le Cloud élargit la surface d'attaque des organisations. Ce projet conçoit et déploie sur AWS une plateforme de supervision fondée sur Wazuh et Falco. Elle collecte les journaux CloudTrail ainsi que les événements des hôtes et des conteneurs, applique 19 règles de détection au format Sigma associées au référentiel MITRE ATT\&CK, et automatise la réponse à la compromission d'une clé d'accès avec Shuffle. Lors de la première campagne, les 13 scénarios d'attaque et les 17 règles attendues ont été détectés. En test de bout en bout, une clé créée par l'attaquant a été désactivée automatiquement environ six minutes après sa création.
+
+\medskip
+\noindent\textbf{Mots-clés :} sécurité Cloud, SIEM, Wazuh, Falco, Sigma, MITRE ATT\&CK, SOAR, Terraform, AWS.
+
+\section*{Abstract}
+This project designs and deploys a cloud threat detection platform on AWS using Wazuh and Falco, with 19 Sigma rules mapped to MITRE ATT\&CK and a Shuffle response workflow. In the first campaign, all 13 attack scenarios and all 17 expected rules were detected. In an end-to-end test, an attacker-created access key was automatically disabled about six minutes after its creation.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\clearpage
+\pagenumbering{arabic}
+
+% ---------------------------------------------------------------- 1
+\chapter{Introduction générale}
+
+\section{Contexte}
+Les entreprises migrent massivement leurs applications vers le Cloud, qu'il soit public (AWS, Azure, GCP) ou privé. Cette évolution apporte élasticité et rapidité de déploiement, mais introduit aussi de nouveaux risques : comptes IAM compromis, espaces de stockage publics, clés d'API exposées, conteneurs vulnérables, mouvements latéraux, minage de cryptomonnaie et exfiltration de données.
+
+Les outils de sécurité traditionnels, tels que le pare-feu périmétrique et l'antivirus, ne suffisent pas dans un environnement dynamique et éphémère. Il faut collecter, corréler et analyser les journaux en continu afin de détecter les comportements suspects et de réagir rapidement.
+
+\section{Problématique}
+\emph{Comment concevoir et déployer une plateforme capable de superviser une infrastructure Cloud, de détecter les menaces en quasi temps réel et de faciliter la réponse aux incidents ?}
+
+\section{Objectifs}
+\begin{itemize}
+  \item Comprendre les risques et les modèles de menaces propres au Cloud.
+  \item Concevoir l'architecture de collecte, de stockage, d'analyse, d'alerte et de visualisation.
+  \item Déployer par le code une infrastructure cible volontairement vulnérable.
+  \item Mettre en place des règles de détection et des alertes.
+  \item Simuler des attaques et mesurer la capacité de détection.
+  \item Automatiser la réponse pour un sous-ensemble de scénarios.
+\end{itemize}
+
+\section{Organisation du rapport}
+Le chapitre~2 présente l'état de l'art. Le chapitre~3 formalise le cahier des charges. Le chapitre~4 décrit l'architecture, le chapitre~5 la réalisation, le chapitre~6 les tests d'attaque et le chapitre~7 la réponse aux incidents. Le rapport se termine par les limites, les perspectives et la conclusion.
+
+% ---------------------------------------------------------------- 2
+\chapter{État de l'art}
+
+\section{Modèles de services et responsabilité partagée}
+On distingue classiquement trois modèles de services : l'infrastructure (IaaS), la plateforme (PaaS) et le logiciel (SaaS). La sécurité est répartie entre le fournisseur et le client, et la part du client diminue à mesure que le service devient plus géré.
+
+\begin{table}[htbp]
+\centering
+\caption{Répartition indicative des responsabilités}
+\begin{tabular}{lccc}
+\toprule
+Couche & IaaS & PaaS & SaaS \\
+\midrule
+Données et identités & Client & Client & Client \\
+Application & Client & Client & Fournisseur \\
+Système d'exploitation & Client & Fournisseur & Fournisseur \\
+Virtualisation & Fournisseur & Fournisseur & Fournisseur \\
+Infrastructure physique & Fournisseur & Fournisseur & Fournisseur \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dans notre laboratoire IaaS, le fournisseur protège les centres de données et la virtualisation. La configuration des identités, du stockage, du réseau et des systèmes invités reste à notre charge. La plupart des scénarios étudiés exploitent des erreurs situées dans ce périmètre.
+
+\section{Menaces propres au Cloud}
+\subsection{Identités et accès}
+Dans le Cloud, l'identité constitue le véritable périmètre. Une clé d'accès à longue durée de vie, divulguée dans un dépôt de code ou volée sur un poste, donne à l'attaquant les droits de son propriétaire à travers l'API. Un utilisateur trop privilégié transforme une fuite limitée en compromission du compte. Les bonnes pratiques sont le moindre privilège, l'authentification multifacteur et le recours à des rôles et à des identifiants temporaires.
+
+\subsection{Stockage objet}
+Un compartiment rendu public, par politique ou par liste de contrôle d'accès, permet la lecture de données sans authentification. Cette erreur de configuration est simple à commettre et difficile à remarquer sans supervision.
+
+\subsection{Métadonnées d'instance}
+Une instance obtient les identifiants temporaires de son rôle auprès du service de métadonnées. En version~1 (IMDSv1), une simple requête HTTP suffit. Un attaquant présent sur la machine, ou capable de lui faire émettre des requêtes, peut récupérer ces identifiants et les utiliser ailleurs. La version~2 impose un jeton de session et réduit ce risque.
+
+\subsection{Conteneurs et orchestration}
+Un conteneur privilégié partageant l'espace des processus de l'hôte permet de sortir de son isolement, par exemple avec l'outil \texttt{nsenter}. L'attaquant contrôle alors le nœud et les autres charges de travail.
+
+\subsection{Détournement de ressources et neutralisation de la défense}
+Le minage de cryptomonnaie consomme les ressources de la victime et gonfle sa facture. Pour agir discrètement, un attaquant peut arrêter la journalisation, désactiver les services de détection ou opérer dans une région peu surveillée.
+
+\section{Sources de journaux sur AWS}
+\begin{table}[htbp]
+\centering
+\caption{Principales sources de journaux}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Source & Contenu \\
+\midrule
+CloudTrail & Appels d'API du compte : qui, quoi, quand et depuis quelle adresse. Les accès aux objets S3 nécessitent les événements de données. \\
+VPC Flow Logs & Métadonnées des flux réseau. \\
+CloudWatch & Métriques et journaux applicatifs ou système. \\
+GuardDuty & Service managé de détection des menaces. \\
+Journaux système & Authentifications, commandes et services des instances. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Familles d'outils}
+\begin{description}[style=nextline]
+  \item[SIEM] Centralise, normalise et corrèle les journaux pour produire des alertes.
+  \item[XDR] Étend la détection et la réponse à plusieurs couches : postes, réseau, identités et Cloud.
+  \item[CSPM] Évalue en continu la conformité des configurations Cloud.
+  \item[CWPP] Protège les charges de travail : machines virtuelles, conteneurs et fonctions.
+  \item[SOAR] Orchestre les outils et automatise les actions de réponse à partir de procédures.
+\end{description}
+
+\section{Référentiels et normes}
+\textbf{MITRE ATT\&CK} décrit les tactiques et techniques observées chez les attaquants, avec une matrice dédiée au Cloud et une autre aux conteneurs. Il fournit un vocabulaire commun et permet de mesurer la couverture des détections.
+
+\textbf{Sigma} est un format ouvert de règles de détection, indépendant du SIEM. Une règle décrit la source de journaux, les conditions, les faux positifs connus et les techniques ATT\&CK associées.
+
+\textbf{NIST SP 800-61} traite de la réponse aux incidents. Le sujet s'appuie sur son cycle classique : préparation, détection, confinement, éradication, reprise et retour d'expérience ; la révision~3 réorganise ces recommandations autour du Cybersecurity Framework~2.0. \textbf{NIST SP 800-92} porte sur la gestion des journaux et \textbf{NIST SP 800-144} sur la sécurité du Cloud public. Les \textbf{CIS Benchmarks} fournissent des recommandations de durcissement.
+
+Les travaux de la Cloud Security Alliance (\emph{Top Threats}) et de l'OWASP (\emph{Cloud-Native Application Security Top~10}) complètent ce cadrage.
+
+\section{Comparaison des solutions SIEM envisagées}
+\begin{table}[htbp]
+\centering
+\caption{Choix de la pile de supervision}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Solution & Atouts & Contraintes pour le projet \\
+\midrule
+Wazuh & Pile intégrée, agents, module AWS, association ATT\&CK & Format de règles propre (XML) \\
+Elastic Security & Recherche puissante, règles nombreuses & Assemblage et ressources plus lourds \\
+OpenSearch seul & Ouvert et flexible & Détection et agents à construire \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nous avons retenu \textbf{Wazuh} pour sa mise en place intégrée, compatible avec le budget et le temps disponibles.
+
+% ---------------------------------------------------------------- 3
+\chapter{Cahier des charges}
+
+\section{Périmètre}
+\textbf{Inclus :} un réseau virtuel, des instances, un cluster Kubernetes léger, du stockage objet, des identités IAM, un SIEM, au moins 15 règles de détection, au moins 3 procédures de réponse et des attaques menées uniquement sur le laboratoire.
+
+\textbf{Exclus :} systèmes de production ou appartenant à des tiers, architecture multi-cloud et apprentissage automatique.
+
+\section{Exigences}
+\begin{longtable}{>{\bfseries}p{1.2cm}p{12cm}}
+\toprule
+N° & Exigence \\
+\midrule
+E1 & L'infrastructure est déployée et détruite par le code. \\
+E2 & Les journaux Cloud, hôtes et conteneurs sont centralisés. \\
+E3 & Au moins 15 règles documentées et associées à MITRE ATT\&CK. \\
+E4 & Chaque scénario d'attaque est horodaté et son résultat mesuré. \\
+E5 & Au moins une chaîne de réponse automatisée de bout en bout. \\
+E6 & Aucun secret n'est versionné dans le dépôt. \\
+\bottomrule
+\end{longtable}
+
+\section{Contraintes}
+\begin{itemize}
+  \item Compte AWS en offre gratuite à crédits, avec une alerte de budget mensuel de 20~USD.
+  \item Politique de contrôle de services (SCP) d'une organisation : certains appels sont refusés dans la région \texttt{us-east-1}, et GuardDuty est interdit.
+  \item Le compte contenait déjà des instances étrangères au projet, qui devaient rester intactes.
+\end{itemize}
+
+% ---------------------------------------------------------------- 4
+\chapter{Architecture de la solution}
+
+\section{Vue d'ensemble}
+L'architecture suit les cinq couches du sujet : infrastructure supervisée, collecte, stockage et indexation, analyse et détection, puis alerte, visualisation et réponse.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=bleu, rounded corners, thick, align=center, minimum height=1.1cm, text width=3.4cm, font=\small, fill=white},
+  arr/.style={-{Stealth[length=2.5mm]}, thick}]
+  \node[box] (web) {lab-web\\Falco + agent};
+  \node[box, below=0.6cm of web] (k8s) {lab-k8s (k3s)\\Falco + agent};
+  \node[box, below=0.6cm of k8s] (ct) {CloudTrail\\$\rightarrow$ compartiment S3};
+  \node[box, right=2.6cm of k8s] (wz) {Wazuh\\manager, indexer, dashboard};
+  \node[box, below=2.2cm of wz] (sh) {Shuffle\\(Docker, poste local)};
+  \node[box, left=2.6cm of sh] (resp) {Service de réponse\\désactivation de clé};
+  \draw[arr] (web.east) -- (wz.west);
+  \draw[arr] (k8s.east) -- (wz.west);
+  \draw[arr] (ct.east) -- (wz.west);
+  \draw[arr] (wz) -- node[right, font=\footnotesize, align=left]{webhook\\tunnel SSH} (sh);
+  \draw[arr] (sh) -- (resp);
+  \node[box, below=1.2cm of resp] (iam) {AWS IAM\\lab-dev-user};
+  \draw[arr] (resp.south) -- node[right, font=\footnotesize]{désactive la clé} (iam.north);
+\end{tikzpicture}
+\caption{Architecture déployée}
+\end{figure}
+
+\section{Infrastructure supervisée}
+\begin{table}[htbp]
+\centering
+\caption{Instances du laboratoire (région eu-north-1)}
+\begin{tabularx}{\linewidth}{llX}
+\toprule
+Nom & Type & Rôle \\
+\midrule
+lab-web & t3.micro & Serveur web cible, IMDSv1 activé \\
+lab-k8s & t3.small & Nœud Kubernetes k3s pour les scénarios conteneurs \\
+lab-wazuh & m7i-flex.large & Manager, indexer et dashboard Wazuh 4.14.11 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+S'y ajoutent un VPC dédié, deux compartiments S3 (données et journaux), un utilisateur IAM volontairement trop privilégié, des rôles d'instance, CloudTrail multi-région, les VPC Flow Logs et une alerte de budget.
+
+\section{Flux de détection et de réponse}
+\begin{enumerate}
+  \item Les agents transmettent les journaux d'authentification et les alertes Falco sur les ports 1514 et 1515, limités au VPC.
+  \item Le module \texttt{aws-s3} lit chaque minute les journaux CloudTrail déposés dans S3.
+  \item Les règles Wazuh produisent les alertes, visibles dans le dashboard.
+  \item L'alerte de création de clé est transmise à Shuffle par un tunnel SSH inverse.
+  \item Shuffle enrichit, ouvre un ticket puis demande la désactivation de la clé.
+\end{enumerate}
+
+\section{Écarts par rapport au sujet}
+\begin{itemize}
+  \item GuardDuty n'est pas déployé, car la SCP l'interdit.
+  \item Kubernetes est un k3s à un nœud, et non un service managé, pour des raisons de coût.
+  \item Aucune base de données n'a été déployée.
+  \item Les VPC Flow Logs sont collectés mais non analysés par Wazuh.
+  \item TheHive, Cortex, MISP, OTX, Suricata, Zeek, Prometheus, Grafana et l'apprentissage automatique ne sont pas déployés. L'enrichissement AbuseIPDB est prévu mais inactif faute de clé d'API.
+  \item Les attaques sont simulées avec l'API AWS, SSH, \texttt{kubectl} et Hydra à la place de Stratus Red Team.
+\end{itemize}
+
+% ---------------------------------------------------------------- 5
+\chapter{Réalisation}
+
+\section{Infrastructure par le code}
+Terraform crée les 33 ressources du laboratoire. Ansible installe ensuite Falco et l'agent Wazuh sur les deux hôtes cibles.
+
+\textbf{Faiblesses volontaires :} compartiment lisible publiquement, IMDSv1 sur le serveur web, rôle et utilisateur trop privilégiés, authentification SSH par mot de passe.
+
+\textbf{Garde-fous :} administration limitée à une seule adresse IP, interdiction explicite faite à l'utilisateur vulnérable d'agir sur les instances étrangères au projet, secrets conservés hors du dépôt.
+
+\begin{lstlisting}[caption={Deploiement du laboratoire}]
+cd infra/terraform
+terraform init
+terraform apply
+ansible-playbook -i inventory.ini site.yml -e wazuh_manager=<ip_privee>
+\end{lstlisting}
+\capture{infrastructure-ec2}{Instances EC2 du laboratoire}
+
+\section{Collecte}
+\begin{lstlisting}[caption={Module de collecte CloudTrail dans ossec.conf}]
+<wodle name="aws-s3">
+  <disabled>no</disabled>
+  <interval>1m</interval>
+  <run_on_start>yes</run_on_start>
+  <bucket type="cloudtrail"><name>TRAIL_BUCKET</name></bucket>
+</wodle>
+\end{lstlisting}
+Le manager accède au compartiment avec un rôle d'instance limité à la lecture. Sur les hôtes, Falco écrit ses événements au format JSON dans un fichier lu par l'agent.
+\capture{agents-wazuh}{Agents Wazuh actifs}
+
+\section{Règles de détection}
+Les règles sont rédigées au format Sigma. Faute de convertisseur officiel vers Wazuh, la correspondance est écrite explicitement dans un générateur Python, puis vérifiée avec \texttt{wazuh-logtest} : 24~cas sur~24 réussis, y compris des cas négatifs.
+
+\begin{lstlisting}[caption={Exemple de regle Sigma : alteration de CloudTrail}]
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: cloudtrail.amazonaws.com
+        eventName: [StopLogging, DeleteTrail, UpdateTrail, PutEventSelectors]
+    condition: selection
+level: critical
+tags: [attack.defense_evasion, attack.t1562.008]
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Regle Wazuh correspondante}]
+<rule id="100103" level="14">
+  <if_sid>80200</if_sid>
+  <field name="aws.source" type="pcre2">^cloudtrail$</field>
+  <field name="aws.eventSource" type="pcre2">^cloudtrail\.amazonaws\.com$</field>
+  <field name="aws.eventName" type="pcre2">^(StopLogging|DeleteTrail|UpdateTrail|PutEventSelectors)$</field>
+  <description>PFA cloud-03: CloudTrail tampering</description>
+  <mitre><id>T1562.008</id></mitre>
+</rule>
+\end{lstlisting}
+
+{\small
+\begin{longtable}{p{0.7cm}p{6.3cm}p{2cm}p{1.6cm}p{3cm}}
+\caption{Bibliothèque des règles de détection}\\
+\toprule
+N° & Règle & ATT\&CK & ID Wazuh & Validation \\
+\midrule
+\endfirsthead
+\toprule
+N° & Règle & ATT\&CK & ID Wazuh & Validation \\
+\midrule
+\endhead
+01 & Connexion console sans MFA & T1078.004 & 100101 & Synthétique \\
+02 & Activité du compte racine & T1078.004 & 100102 & Synthétique \\
+03 & Altération de CloudTrail & T1562.008 & 100103 & Réelle \\
+04 & Création d'une clé d'accès & T1098.001 & 100104 & Réelle \\
+05 & Création d'un utilisateur IAM & T1136.003 & 100105 & Réelle \\
+06 & Attachement d'une politique administrateur & T1098.003 & 100106 & Réelle \\
+07 & Exposition d'un compartiment S3 & T1530 & 100107 & Réelle \\
+08 & Lecture d'objets depuis l'extérieur & T1530 & 100108 & Réelle \\
+09 & Énumération IAM & T1087.004 & 100109 & Réelle \\
+10 & Découverte de l'infrastructure & T1580 & 100110 & Réelle \\
+11 & Activité dans une région inutilisée & T1535 & 100111 & Appel à blanc \\
+12 & Demande d'instance GPU & T1496 & 100112 & Appel à blanc \\
+13 & Identifiants d'instance utilisés à l'extérieur & T1552.005 & 100113 & Réelle \\
+14 & Groupe de sécurité ouvert à Internet & T1562.007 & 100114 & Réelle \\
+15 & Suppression ou désactivation de GuardDuty & T1562.001 & 100115 & Tentative refusée \\
+16 & Force brute SSH & T1110.001 & 100116 & Réelle \\
+17 & Processus de minage & T1496 & 100117 & Marqueur inoffensif \\
+18 & Shell dans un conteneur & T1609 & 100118 & Réelle \\
+19 & Évasion de conteneur par nsenter & T1611 & 100119 & Réelle \\
+\bottomrule
+\end{longtable}}
+
+Au total, 17 des 19 règles ont été déclenchées par une activité effectuée dans le laboratoire, appels à blanc et tentative refusée compris.
+
+\section{Visualisation}
+Le dashboard Wazuh permet de filtrer les alertes du projet avec \texttt{rule.groups: pfa} et de les consulter par technique MITRE ATT\&CK. Aucun tableau de bord personnalisé d'inventaire ou de santé n'a été construit.
+\capture{dashboard-pfa}{Alertes du projet dans Wazuh}
+\capture{mitre-attack}{Vue MITRE ATT\&CK}
+
+% ---------------------------------------------------------------- 6
+\chapter{Tests d'attaque et résultats}
+
+\section{Méthodologie}
+La démarche est de type \emph{purple team} : chaque attaque est menée en observant la détection, puis les règles sont ajustées. Les attaques visent exclusivement notre laboratoire ; le script vérifie l'identifiant du compte avant toute action et supprime les objets temporaires. Le délai est mesuré entre le début du scénario et l'alerte, après correction d'un décalage d'horloge de 20~s (précision d'environ 1 à 2~s). Campagne du 5~décembre 2026.
+
+\section{Résultats de la première campagne}
+{\small
+\begin{longtable}{p{0.8cm}p{5.6cm}p{2.9cm}p{2.2cm}p{2cm}}
+\caption{Scénarios, détection et délais}\\
+\toprule
+ID & Scénario & Règles & Détection & Délai (s) \\
+\midrule
+\endfirsthead
+\toprule
+ID & Scénario & Règles & Détection & Délai (s) \\
+\midrule
+\endhead
+S1 & Arrêt de CloudTrail & 100103 & 1/1 & 219 \\
+S2 & Utilisateur administrateur clandestin & 100104--100106 & 3/3 & 314 \\
+S3 & Vol d'identifiants d'instance & 100113 & 1/1 & 173 \\
+S4 & Exposition et lecture de compartiment & 100107, 100108 & 2/2 & 163 / 344 \\
+S5 & Force brute SSH (Hydra, 20 essais) & 100116 & 1/1 & 5 \\
+S6 & Mineur (marqueur inoffensif) & 100117 & 1/1 & 1 \\
+S7 & Shell dans un conteneur & 100118 & 1/1 & 5 \\
+S8 & Évasion de conteneur & 100119 & 1/1 & 2 \\
+S9 & Énumération IAM et infrastructure & 100109, 100110 & 2/2 & 216 / 95 \\
+S10 & Groupe de sécurité ouvert & 100114 & 1/1 & 68 \\
+S11 & Région inutilisée & 100111 & 1/1 & 351 \\
+S12 & Demande d'instance GPU & 100112 & 1/1 & 43 \\
+S13 & Suppression de GuardDuty & 100115 & 1/1 & 334 \\
+\bottomrule
+\end{longtable}}
+
+\textbf{Synthèse :} 13/13 scénarios et 17/17 règles attendues détectés. La lecture anonyme effectuée pendant S4 n'était toutefois couverte par aucune règle (voir section~\ref{sec:purple}). Le délai médian de première alerte est de 95~s et le maximum de 351~s.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.032cm, y=0.46cm, font=\footnotesize]
+  \foreach \s/\v/\y in {S1/219/13,S2/314/12,S3/173/11,S4/163/10,S5/5/9,S6/1/8,S7/5/7,S8/2/6,S9/95/5,S10/68/4,S11/351/3,S12/43/2,S13/334/1}{
+    \node[left] at (0,\y) {\s};
+    \fill[bleu] (0,\y-0.32) rectangle (\v,\y+0.32);
+    \node[right] at (\v,\y) {\v~s};
+  }
+  \draw[dashed, red] (300,0.4) -- (300,13.6) node[above]{5 min};
+  \draw (0,0.4) -- (0,13.6);
+\end{tikzpicture}
+\caption{Délai de première alerte par scénario}
+\end{figure}
+
+Les sources hôtes et conteneurs sont détectées en 1 à 5~s. Les sources CloudTrail demandent de 43 à 351~s, car elles dépendent de la livraison des fichiers par AWS.
+
+Ces taux portent sur des scénarios connus, pour lesquels les règles ont été écrites. Ils ne mesurent pas la détection d'attaques inconnues.
+\capture{alerte-evasion}{Détail d'une alerte d'évasion de conteneur}
+
+\section{Faux positifs}
+Sur la fenêtre de la première campagne (16~minutes), 41 alertes des règles du projet ont été produites (hors alertes intermédiaires d'échec SSH), dont 11 sans lien avec une attaque (27~\%).
+
+\begin{table}[htbp]
+\centering
+\caption{Analyse des faux positifs}
+\begin{tabularx}{\linewidth}{ccXl}
+\toprule
+Nombre & Règle & Origine & Traitement \\
+\midrule
+9 & 100111 & Interrogation des notifications par la console AWS & Service exclu \\
+1 & 100110 & Rôle de service AWS Resource Explorer & Rôles exclus \\
+1 & 100109 & Inventaire par l'administrateur & Conservée \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le rejeu de ces 11 événements sur les règles ajustées n'en laisse qu'un en alerte. Lors de la seconde campagne, le script de test a lui-même provoqué 21 alertes 100109 en interrogeant l'état d'une clé toutes les 10~s, ce qui montre l'intérêt d'un seuil. Une observation de 24~heures reste nécessaire.
+
+\section{Itération purple team : la lecture anonyme}\label{sec:purple}
+Le scénario S4 a montré qu'une lecture anonyme du compartiment public (réponse HTTP~200) était journalisée par CloudTrail mais ignorée par la règle~08, limitée aux utilisateurs et rôles IAM. La règle a été étendue (identifiant 100208). Au rejeu, la lecture anonyme a été détectée environ 348~s après le début du scénario.
+\capture{alerte-anonyme}{Détection de la lecture anonyme}
+
+% ---------------------------------------------------------------- 7
+\chapter{Réponse aux incidents}
+
+\section{Procédures}
+\begin{table}[htbp]
+\centering
+\caption{Procédures de réponse}
+\begin{tabularx}{\linewidth}{lXl}
+\toprule
+Procédure & Actions principales & État \\
+\midrule
+PB-01 Clé compromise & Enrichir, ouvrir un ticket, désactiver la clé & Automatisée et testée \\
+PB-02 Compartiment exposé & Bloquer l'accès public, analyser les lectures & Rédigée \\
+PB-03 Minage & Isoler l'hôte, arrêter l'instance, reconstruire & Rédigée \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Automatisation avec Shuffle}
+L'alerte 100104 est envoyée à un webhook Shuffle. Le flux appelle un service local en trois étapes : enrichissement, notification avec ticket, puis confinement. Les identifiants AWS restent sur le poste et ne sont pas stockés dans Shuffle. Le confinement n'est autorisé que pour l'utilisateur de test, et la clé est désactivée plutôt que supprimée pour préserver les preuves.
+
+Un test avec une alerte synthétique visant un autre utilisateur a confirmé que le ticket est créé et que le confinement n'est pas exécuté.
+\capture{shuffle-workflow}{Flux Shuffle de la procédure PB-01}
+
+\section{Test de bout en bout}
+\begin{table}[htbp]
+\centering
+\caption{Chronologie du scénario S14 (heures UTC)}
+\begin{tabular}{llr}
+\toprule
+Étape & Heure & Temps écoulé \\
+\midrule
+Création de la clé par l'attaquant simulé & 15:27:25 & $\approx$ 2 s \\
+Alerte Wazuh 100104 & 15:32:55 & 332 s \\
+Ticket et notification & $\approx$ 15:33:08 & $\approx$ 345 s \\
+Clé désactivée & $\approx$ 15:33:16 & $\approx$ 353 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La réponse intervient environ 21~s après l'alerte ; l'essentiel du délai provient de la livraison des journaux CloudTrail.
+\capture{shuffle-execution}{Exécution réussie du flux de réponse}
+
+% ---------------------------------------------------------------- 8
+\chapter{Limites et perspectives}
+
+\section{Difficultés rencontrées}
+\begin{itemize}
+  \item Refus de la SCP dans la région initiale : le laboratoire a été déployé en \texttt{eu-north-1}.
+  \item Les accès aux objets S3 n'apparaissaient pas sans les événements de données CloudTrail.
+  \item Une règle excluait l'adresse privée de l'instance, alors que CloudTrail enregistre son adresse publique.
+  \item Des redémarrages du manager pendant le traitement de fichiers CloudTrail ont fait perdre des événements.
+  \item Shuffle fonctionnait par défaut en mode Swarm, désactivé pour notre environnement Docker.
+\end{itemize}
+
+\section{Limites}
+\begin{itemize}
+  \item La détection Cloud dépend du délai de CloudTrail.
+  \item La durée d'observation des faux positifs est trop courte.
+  \item Une seule règle Wazuh se déclenche par événement : la plus prioritaire masque les autres.
+  \item La règle 13 contient l'adresse publique du serveur web et doit être régénérée après redéploiement.
+  \item Le tunnel et Shuffle dépendent d'un poste de travail.
+  \item Deux procédures sur trois ne sont pas automatisées ni exercées.
+\end{itemize}
+
+\section{Perspectives}
+Réduire le délai avec EventBridge, analyser les Flow Logs, intégrer MISP, OTX et TheHive, automatiser les procédures PB-02 et PB-03, ajouter des seuils et de la détection d'anomalies, et déporter l'état Terraform.
+
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+Ce projet a permis de construire une chaîne complète de collecte, de détection, d'alerte et de réponse sur une infrastructure AWS déployée par le code. Les détections au niveau des hôtes sont quasi immédiates, tandis que les détections Cloud prennent de quelques dizaines de secondes à environ six minutes. Les tests ont surtout montré qu'une règle n'a de valeur qu'une fois éprouvée par l'attaque : ils ont révélé un angle mort sur les lectures anonymes et plusieurs sources de bruit, que nous avons ensuite corrigés.
+
+% ---------------------------------------------------------------- Annexes
+\appendix
+\chapter{Arborescence du dépôt}
+\begin{lstlisting}
+infra/terraform/   infrastructure AWS
+infra/ansible/     configuration des hotes
+platform/wazuh/    generateur, regles et tests Wazuh
+rules/sigma/       19 regles Sigma
+playbooks/         procedures, scripts et flux Shuffle
+attacks/           scenarios et script de simulation
+reports/           resultats et rapports
+docs/              cadrage, etat de l'art, architecture
+\end{lstlisting}
+
+\chapter{Références}
+\begin{itemize}
+  \item MITRE ATT\&CK, \url{https://attack.mitre.org}
+  \item Documentation Wazuh, \url{https://documentation.wazuh.com}
+  \item Documentation Falco, \url{https://falco.org/docs}
+  \item Dépôt SigmaHQ, \url{https://github.com/SigmaHQ/sigma}
+  \item Documentation Shuffle, \url{https://shuffler.io/docs}
+  \item NIST SP 800-61, SP 800-92 et SP 800-144, \url{https://csrc.nist.gov}
+  \item Cloud Security Alliance, \emph{Top Threats to Cloud Computing}
+  \item CIS Benchmarks, \url{https://www.cisecurity.org}
+\end{itemize}
+
+\end{document}

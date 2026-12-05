@@ -1,0 +1,31 @@
+title: AWS S3 Bucket Exposed to Public Access
+id: 3f2a0001-0000-4000-8000-000000000007
+status: experimental
+description: Bucket policy, ACL, or public access block changed so the bucket can be read publicly.
+references:
+    - https://attack.mitre.org/techniques/T1530/
+author: PFA team
+date: 2026/12/05
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    policy_public:
+        eventSource: s3.amazonaws.com
+        eventName: PutBucketPolicy
+    acl_public:
+        eventSource: s3.amazonaws.com
+        eventName: PutBucketAcl
+        requestParameters.AccessControlPolicy|contains: 'AllUsers'
+    block_removed:
+        eventSource: s3.amazonaws.com
+        eventName:
+            - DeleteBucketPublicAccessBlock
+            - PutBucketPublicAccessBlock
+    condition: policy_public or acl_public or block_removed
+falsepositives:
+    - Static website hosting configured on purpose
+level: high
+tags:
+    - attack.collection
+    - attack.t1530

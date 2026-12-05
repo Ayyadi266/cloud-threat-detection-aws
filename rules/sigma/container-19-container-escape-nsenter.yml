@@ -1,0 +1,26 @@
+title: Container Escape to Host Namespace
+id: 3f2a0001-0000-4000-8000-000000000019
+status: experimental
+description: Use of nsenter to enter the host namespaces (PID 1), a common container escape from a privileged container.
+references:
+    - https://attack.mitre.org/techniques/T1611/
+author: PFA team
+date: 2026/12/05
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_tool:
+        Image|endswith: '/nsenter'
+    selection_target:
+        CommandLine|contains:
+            - '--target 1'
+            - '-t 1'
+            - '--all'
+    condition: selection_tool and selection_target
+falsepositives:
+    - Node debugging by administrators
+level: critical
+tags:
+    - attack.privilege_escalation
+    - attack.t1611

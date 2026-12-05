@@ -1,0 +1,13 @@
+# Sensor rule only: forwards candidate process executions to Wazuh,
+# where the converted Sigma rules (host-17, container-18, container-19) decide.
+- rule: PFA process execution
+  desc: Shells in containers, namespace tools and miner-like processes
+  condition: >
+    spawned_process and
+    ((container.id != host and proc.name in (sh, bash, dash))
+     or proc.name in (nsenter, xmrig, minerd, cpuminer)
+     or proc.cmdline contains "stratum+"
+     or proc.cmdline contains "--donate-level")
+  output: "PFA exec exe=%proc.exepath cmd=%proc.cmdline parent=%proc.pname container=%container.id"
+  priority: NOTICE
+  tags: [pfa]

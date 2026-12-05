@@ -1,0 +1,29 @@
+title: AWS GuardDuty Detector Deleted or Disabled
+id: 3f2a0001-0000-4000-8000-000000000015
+status: experimental
+description: Attacker disables the managed threat detection service to avoid findings.
+references:
+    - https://attack.mitre.org/techniques/T1562/001/
+author: PFA team
+date: 2026/12/05
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    delete:
+        eventSource: guardduty.amazonaws.com
+        eventName: DeleteDetector
+    disable:
+        eventSource: guardduty.amazonaws.com
+        eventName:
+            - UpdateDetector
+            - StopMonitoringMembers
+            - DisassociateFromMasterAccount
+        requestParameters.enable: false
+    condition: delete or disable
+falsepositives:
+    - Authorized cost changes approved by the team
+level: critical
+tags:
+    - attack.defense_evasion
+    - attack.t1562.001

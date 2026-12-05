@@ -1,0 +1,31 @@
+title: AWS Expensive Compute Instance Launched (Possible Cryptomining)
+id: 3f2a0001-0000-4000-8000-000000000012
+status: experimental
+description: Launch of GPU or large compute instance types, commonly used for cryptomining.
+references:
+    - https://attack.mitre.org/techniques/T1496/
+author: PFA team
+date: 2026/12/05
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: ec2.amazonaws.com
+        eventName: RunInstances
+        requestParameters.instanceType|startswith:
+            - 'p2.'
+            - 'p3.'
+            - 'p4d.'
+            - 'g4dn.'
+            - 'g5.'
+            - 'c5.18xlarge'
+            - 'c5.24xlarge'
+            - 'x1e.'
+    condition: selection
+falsepositives:
+    - Approved machine-learning workloads
+level: high
+tags:
+    - attack.impact
+    - attack.t1496

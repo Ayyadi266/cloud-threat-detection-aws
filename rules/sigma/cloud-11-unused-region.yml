@@ -1,0 +1,31 @@
+title: AWS API Activity in Unused Region
+id: 3f2a0001-0000-4000-8000-000000000011
+status: experimental
+description: Resources created or used in a region the organization does not use, often to avoid monitoring or to deploy miners unnoticed.
+references:
+    - https://attack.mitre.org/techniques/T1535/
+author: PFA team
+date: 2026/12/05
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        awsRegion|exists: true
+    filter_allowed:
+        awsRegion: 'eu-north-1'
+    filter_global:
+        eventSource:
+            - iam.amazonaws.com
+            - sts.amazonaws.com
+            - cloudfront.amazonaws.com
+            - signin.amazonaws.com
+            - budgets.amazonaws.com
+            - notifications.amazonaws.com
+    condition: selection and not filter_allowed and not filter_global
+falsepositives:
+    - Global services that log under a different region
+level: medium
+tags:
+    - attack.defense_evasion
+    - attack.t1535

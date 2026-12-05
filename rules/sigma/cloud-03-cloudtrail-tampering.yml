@@ -1,0 +1,26 @@
+title: AWS CloudTrail Logging Stopped, Deleted or Modified
+id: 3f2a0001-0000-4000-8000-000000000003
+status: experimental
+description: Attacker attempts to blind monitoring by stopping or deleting a trail.
+references:
+    - https://attack.mitre.org/techniques/T1562/008/
+author: PFA team
+date: 2026/12/05
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: cloudtrail.amazonaws.com
+        eventName:
+            - StopLogging
+            - DeleteTrail
+            - UpdateTrail
+            - PutEventSelectors
+    condition: selection
+falsepositives:
+    - Authorized changes made through Terraform or a change-management pipeline
+level: critical
+tags:
+    - attack.defense_evasion
+    - attack.t1562.008

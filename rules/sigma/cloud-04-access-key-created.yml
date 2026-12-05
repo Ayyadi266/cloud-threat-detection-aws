@@ -1,0 +1,22 @@
+title: AWS Long-Lived Access Key Created
+id: 3f2a0001-0000-4000-8000-000000000004
+status: experimental
+description: A new access key is created for an IAM user, a common persistence step after account compromise.
+references:
+    - https://attack.mitre.org/techniques/T1098/001/
+author: PFA team
+date: 2026/12/05
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: iam.amazonaws.com
+        eventName: CreateAccessKey
+    condition: selection
+falsepositives:
+    - Users rotating their own keys
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1098.001

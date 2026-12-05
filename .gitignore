@@ -1,0 +1,45 @@
+# Secrets and credentials - never commit
+.env
+.env.*
+*.pem
+*.key
+credentials*
+*.tfvars
+!*.tfvars.example
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# Ansible
+*.retry
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Saved plans can contain secrets
+*.tfplan
+infra/ansible/inventory.ini
+
+# Raw lab evidence (contains account identifiers and IP addresses)
+reports/alerts-*.jsonl
+reports/benign-*.jsonl
+reports/tickets/
+attacks/*.tmp
+__pycache__/
+
+# LaTeX build files
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.out
+
+# Local screenshots and demo video (not reviewed for sensitive data)
+PICS/

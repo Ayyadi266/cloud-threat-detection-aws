@@ -1,0 +1,25 @@
+title: AWS Security Group Opened to the Internet
+id: 3f2a0001-0000-4000-8000-000000000014
+status: experimental
+description: Ingress rule added that allows any IPv4 address, a firewall weakening step before brute force or lateral movement.
+references:
+    - https://attack.mitre.org/techniques/T1562/007/
+author: PFA team
+date: 2026/12/05
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: ec2.amazonaws.com
+        eventName:
+            - AuthorizeSecurityGroupIngress
+            - ModifySecurityGroupRules
+        requestParameters|contains: '0.0.0.0/0'
+    condition: selection
+falsepositives:
+    - Public web ports on purpose (port 80 or 443 on a load balancer)
+level: high
+tags:
+    - attack.defense_evasion
+    - attack.t1562.007

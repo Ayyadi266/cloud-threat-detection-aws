@@ -1,0 +1,31 @@
+title: AWS Cloud Infrastructure Discovery
+id: 3f2a0001-0000-4000-8000-000000000010
+status: experimental
+description: Describe calls that map instances, networks and security groups. Alert when seen from a non-admin identity; tune with a count in the SIEM.
+references:
+    - https://attack.mitre.org/techniques/T1580/
+author: PFA team
+date: 2026/12/05
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: ec2.amazonaws.com
+        eventName:
+            - DescribeInstances
+            - DescribeSecurityGroups
+            - DescribeSubnets
+            - DescribeVpcs
+            - DescribeRegions
+    filter_admin:
+        userIdentity.arn|contains: 'role/lab-admin'
+    filter_aws_service_role:
+        userIdentity.arn|contains: 'assumed-role/AWSServiceRole'
+    condition: selection and not filter_admin and not filter_aws_service_role
+falsepositives:
+    - Monitoring and inventory tools
+level: low
+tags:
+    - attack.discovery
+    - attack.t1580

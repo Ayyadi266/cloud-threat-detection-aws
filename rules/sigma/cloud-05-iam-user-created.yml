@@ -1,0 +1,22 @@
+title: AWS IAM User Created
+id: 3f2a0001-0000-4000-8000-000000000005
+status: experimental
+description: New IAM user created, which may indicate an attacker creating a backdoor account.
+references:
+    - https://attack.mitre.org/techniques/T1136/003/
+author: PFA team
+date: 2026/12/05
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: iam.amazonaws.com
+        eventName: CreateUser
+    condition: selection
+falsepositives:
+    - Planned onboarding through an approved provisioning process
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1136.003

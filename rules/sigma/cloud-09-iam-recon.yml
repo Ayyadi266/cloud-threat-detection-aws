@@ -1,0 +1,27 @@
+title: AWS IAM Account Enumeration
+id: 3f2a0001-0000-4000-8000-000000000009
+status: experimental
+description: Calls that dump the full IAM authorization model, typical of reconnaissance after a key theft.
+references:
+    - https://attack.mitre.org/techniques/T1087/004/
+author: PFA team
+date: 2026/12/05
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: iam.amazonaws.com
+        eventName:
+            - GetAccountAuthorizationDetails
+            - ListUsers
+            - ListRoles
+            - ListAccessKeys
+            - ListAttachedUserPolicies
+    condition: selection
+falsepositives:
+    - Security audit tools such as Prowler or ScoutSuite run by the team (whitelist their user agent)
+level: medium
+tags:
+    - attack.discovery
+    - attack.t1087.004
