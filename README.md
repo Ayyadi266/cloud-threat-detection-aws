@@ -5,8 +5,7 @@
 | **École** | EMSI Rabat |
 | **Classe** | 5IIR - CIIR, groupe 3 |
 | **Module** | Sécurité en Cloud |
-| **Binôme** | Mohammed AYYADI, Soufiane LAHFIA |
-| **Encadrant** | Pr. JAADOUNI Hatim |
+| **Auteur** | MOHAMMED AYYADI |
 | **Année universitaire** | 2026-2027 |
 
 ## Présentation

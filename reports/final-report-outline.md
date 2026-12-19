@@ -2,15 +2,14 @@
 
 **Projet de Fin d'Année (5e année) — Ingénierie Cybersécurité et Réseaux (CIR)**
 **EMSI Rabat — 5IIR CIIR 3 — Module : Sécurité en Cloud**
-**Réalisé par :** Mohammed AYYADI et Soufiane LAHFIA
-**Encadré par :** Pr. JAADOUNI Hatim
+**Réalisé par :** MOHAMMED AYYADI
 **Année universitaire :** 2026-2027
 
 ---
 
 ## Remerciements
 
-Nous remercions le Pr. JAADOUNI Hatim pour son encadrement, ainsi que l'équipe pédagogique de l'EMSI Rabat.
+Je remercie l'équipe pédagogique de l'EMSI Rabat.
 
 ## Résumé
 

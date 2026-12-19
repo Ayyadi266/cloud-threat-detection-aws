@@ -8,7 +8,7 @@
 \usepackage{lmodern}
 \usepackage[a4paper,margin=2.4cm]{geometry}
 \usepackage{graphicx}
-\usepackage{xcolor}
+\usepackage[table]{xcolor}
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{array}
@@ -21,73 +21,126 @@
 \usepackage{caption}
 \usepackage[hidelinks]{hyperref}
 
-\definecolor{bleu}{RGB}{20,60,120}
-\definecolor{gris}{RGB}{245,245,245}
+\usepackage{titlesec}
+\usepackage{etoolbox}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{calc,babel}
 
-\lstset{basicstyle=\ttfamily\footnotesize, backgroundcolor=\color{gris}, frame=single,
+\definecolor{nuit}{RGB}{11,28,58}
+\definecolor{bleu}{RGB}{24,78,160}
+\definecolor{cyan2}{RGB}{0,163,190}
+\definecolor{orange2}{RGB}{238,125,32}
+\definecolor{vert}{RGB}{30,142,90}
+\definecolor{violet}{RGB}{112,72,170}
+\definecolor{bleupale}{RGB}{238,244,252}
+\definecolor{gris}{RGB}{246,248,251}
+
+% Titres
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{nuit}}
+  {\tikz\node[fill=bleu,text=white,rounded corners=3pt,inner sep=7pt,font=\large\bfseries]{\MakeUppercase{\chaptertitlename} \thechapter};}
+  {10pt}{\Huge}[\vspace{4pt}{\color{orange2}\titlerule[2.5pt]}]
+\titleformat{name=\chapter,numberless}
+  {\normalfont\bfseries\color{nuit}\Huge}{}{0pt}{}[\vspace{4pt}{\color{orange2}\titlerule[2.5pt]}]
+\titlespacing*{\chapter}{0pt}{-10pt}{22pt}
+\titleformat{\section}{\normalfont\Large\bfseries\color{bleu}}{\thesection}{0.8em}{}[{\color{bleu!25}\titlerule}]
+\titleformat{\subsection}{\normalfont\large\bfseries\color{cyan2!80!black}}{\thesubsection}{0.8em}{}
+
+% Listes, legendes, tableaux
+\setlist[itemize]{label=\textcolor{orange2}{$\triangleright$}}
+\setlist[enumerate]{label=\textcolor{bleu}{\bfseries\arabic*.}}
+\captionsetup{labelfont={bf,color=bleu},textfont={it}}
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+\renewcommand{\arraystretch}{1.35}
+\arrayrulecolor{bleu}
+\AtBeginEnvironment{tabular}{\rowcolors{2}{bleupale}{white}}
+\AtBeginEnvironment{tabularx}{\rowcolors{2}{bleupale}{white}}
+\AtBeginEnvironment{longtable}{\rowcolors{2}{bleupale}{white}}
+\newcommand{\tete}[1]{\textcolor{white}{\bfseries #1}}
+
+% Code
+\lstset{basicstyle=\ttfamily\footnotesize, backgroundcolor=\color{gris}, frame=leftline,
+        framerule=3pt, rulecolor=\color{cyan2}, xleftmargin=10pt, framexleftmargin=4pt,
+        keywordstyle=\color{bleu}\bfseries, commentstyle=\color{vert}, stringstyle=\color{orange2!85!black},
+        morekeywords={terraform,ansible,cd,rule,field,description,mitre,wodle,logsource,detection,selection,condition,level,tags},
         breaklines=true, columns=fullflexible, keepspaces=true, showstringspaces=false}
 
+% Encadres
+\newtcolorbox{encadre}[1]{enhanced, colback=bleupale, colframe=bleu, coltitle=white,
+  fonttitle=\bfseries, title={#1}, arc=3pt, boxrule=0.8pt}
+\newcommand{\carte}[3]{\begin{tcolorbox}[enhanced, width=0.235\linewidth, nobeforeafter, halign=center,
+  valign=center, height=2.9cm, colback=#1, colframe=#1, coltext=white, arc=5pt, left=2pt, right=2pt]
+  {\LARGE\bfseries #2}\\[3pt]{\footnotesize\hyphenpenalty=10000 #3\par}\end{tcolorbox}}
+
+% En-tetes et pieds de page
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small Sécurité en Cloud}
-\fancyhead[R]{\small EMSI Rabat -- 5IIR CIIR 3}
-\fancyfoot[C]{\thepage}
+\fancyhead[L]{\small\color{bleu}\bfseries Sécurité en Cloud}
+\fancyhead[R]{\small\color{nuit} EMSI Rabat -- 5IIR CIIR 3}
+\fancyfoot[C]{\tikz\node[fill=bleu,text=white,circle,inner sep=2.5pt,minimum size=7mm,font=\small\bfseries]{\thepage};}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrule}{}%
+  \fancyfoot[C]{\tikz\node[fill=bleu,text=white,circle,inner sep=2.5pt,minimum size=7mm,font=\small\bfseries]{\thepage};}}
+\renewcommand{\headrule}{{\color{orange2}\hrule height 1.2pt}}
 \setlength{\headheight}{15pt}
+\setlength{\footskip}{34pt}
 \setlength{\emergencystretch}{3em}
 
-% Capture d'ecran : affiche l'image si elle existe, sinon un cadre a completer.
+% Capture d'ecran : affichee uniquement si l'image existe.
 \newcommand{\capture}[2]{%
+  \IfFileExists{figures/#1.png}{%
   \begin{figure}[htbp]
     \centering
-    \IfFileExists{figures/#1.png}
-      {\includegraphics[width=0.92\linewidth]{figures/#1.png}}
-      {\fbox{\begin{minipage}[c][4cm][c]{0.88\linewidth}\centering
-        Capture à insérer : \texttt{figures/#1.png}\end{minipage}}}
+    \begin{tcolorbox}[enhanced, colback=white, colframe=bleu!60, boxrule=1pt, arc=3pt, left=2pt, right=2pt, top=2pt, bottom=2pt, drop shadow]
+      \centering\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/#1.png}
+    \end{tcolorbox}
     \caption{#2}
-  \end{figure}}
+  \end{figure}}{}}
 
 \begin{document}
 
 % ---------------------------------------------------------------- Page de garde
 \begin{titlepage}
-  \centering
-  {\Large \textbf{École Marocaine des Sciences de l'Ingénieur}\par}
-  \vspace{0.2cm}
-  {\large EMSI -- Rabat\par}
-  \vspace{0.2cm}
-  {\large 5IIR -- CIIR, groupe 3\par}
-  \vspace{2cm}
-  {\large Module : \textbf{Sécurité en Cloud}\par}
-  \vspace{1cm}
-  {\color{bleu}\rule{\linewidth}{1.2pt}\par}
-  \vspace{0.5cm}
-  {\LARGE\bfseries Conception d'une plateforme de supervision et de détection des menaces dans le Cloud\par}
-  \vspace{0.5cm}
-  {\color{bleu}\rule{\linewidth}{1.2pt}\par}
-  \vspace{2.5cm}
-  \begin{minipage}[t]{0.47\textwidth}
-    \textbf{Réalisé par (binôme) :}\\[0.2cm]
-    Mohammed AYYADI\\
-    Soufiane LAHFIA
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.47\textwidth}
-    \raggedleft
-    \textbf{Encadré par :}\\[0.2cm]
-    Pr. JAADOUNI Hatim
-  \end{minipage}
-  \vfill
-  {\large Année universitaire 2026--2027\par}
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[nuit] (current page.north west) rectangle ($(current page.north east)+(0,-14.2cm)$);
+  \fill[orange2] ($(current page.north west)+(0,-14.2cm)$) rectangle ($(current page.north east)+(0,-14.5cm)$);
+  \fill[bleu, opacity=0.35] ($(current page.north east)+(-1.5cm,-1cm)$) circle (4.2cm);
+  \fill[cyan2, opacity=0.22] ($(current page.north east)+(-4.8cm,-2.6cm)$) circle (2.3cm);
+  \node[text=white, align=center] at ($(current page.north)+(0,-3cm)$)
+    {\Large\bfseries École Marocaine des Sciences de l'Ingénieur\\[4pt]\large EMSI -- Rabat \quad$\vert$\quad 5IIR -- CIIR, groupe 3};
+  \node[fill=orange2, text=white, rounded corners=12pt, inner xsep=16pt, inner ysep=7pt, font=\bfseries]
+    at ($(current page.north)+(0,-5.6cm)$) {Module : Sécurité en Cloud};
+  \node[text=white, align=center, text width=16cm, font=\Huge\bfseries] at ($(current page.north)+(0,-9.2cm)$)
+    {Conception d'une plateforme de supervision et de détection des menaces dans le Cloud};
+  \node[text=cyan2!60!white, font=\large] at ($(current page.north)+(0,-12.7cm)$)
+    {AWS \textbullet{} Wazuh \textbullet{} Falco \textbullet{} Sigma \textbullet{} MITRE ATT\&CK \textbullet{} Shuffle};
+  \node[fill=bleupale, draw=bleu, line width=1pt, rounded corners=6pt, inner sep=12pt, text width=6cm, align=left, anchor=north west]
+    at ($(current page.north west)+(2.2cm,-17.5cm)$)
+    {\color{bleu}\bfseries Réalisé par\\[6pt]\color{nuit}\large MOHAMMED AYYADI\\\strut};
+  \node[fill=bleupale, draw=orange2, line width=1pt, rounded corners=6pt, inner sep=12pt, text width=6cm, align=left, anchor=north east]
+    at ($(current page.north east)+(-2.2cm,-17.5cm)$)
+    {\color{orange2}\bfseries Année universitaire\\[6pt]\color{nuit}\large 2026--2027\\\strut};
+  \fill[nuit] (current page.south west) rectangle ($(current page.south east)+(0,2cm)$);
+  \node[text=white, font=\large\bfseries] at ($(current page.south)+(0,1cm)$) {Année universitaire 2026--2027};
+\end{tikzpicture}
 \end{titlepage}
 
 \pagenumbering{roman}
 
 \chapter*{Remerciements}
 \addcontentsline{toc}{chapter}{Remerciements}
-Nous remercions le Pr.~JAADOUNI Hatim pour son encadrement et ses orientations, ainsi que l'ensemble du corps enseignant de l'EMSI Rabat pour la formation reçue.
+Je remercie l'ensemble du corps enseignant de l'EMSI Rabat pour la formation reçue.
 
 \chapter*{Résumé}
 \addcontentsline{toc}{chapter}{Résumé}
 La migration des applications vers le Cloud élargit la surface d'attaque des organisations. Ce projet conçoit et déploie sur AWS une plateforme de supervision fondée sur Wazuh et Falco. Elle collecte les journaux CloudTrail ainsi que les événements des hôtes et des conteneurs, applique 19 règles de détection au format Sigma associées au référentiel MITRE ATT\&CK, et automatise la réponse à la compromission d'une clé d'accès avec Shuffle. Lors de la première campagne, les 13 scénarios d'attaque et les 17 règles attendues ont été détectés. En test de bout en bout, une clé créée par l'attaquant a été désactivée automatiquement environ six minutes après sa création.
+
+\begin{center}
+\carte{bleu}{19}{règles Sigma associées à MITRE ATT\&CK}\hfill
+\carte{vert}{13/13}{scénarios d'attaque détectés}\hfill
+\carte{violet}{1--5 s}{détection sur les hôtes et conteneurs}\hfill
+\carte{orange2}{$\approx$ 6 min}{clé compromise désactivée automatiquement}
+\end{center}
 
 \medskip
 \noindent\textbf{Mots-clés :} sécurité Cloud, SIEM, Wazuh, Falco, Sigma, MITRE ATT\&CK, SOAR, Terraform, AWS.
@@ -111,7 +164,9 @@ Les entreprises migrent massivement leurs applications vers le Cloud, qu'il soit
 Les outils de sécurité traditionnels, tels que le pare-feu périmétrique et l'antivirus, ne suffisent pas dans un environnement dynamique et éphémère. Il faut collecter, corréler et analyser les journaux en continu afin de détecter les comportements suspects et de réagir rapidement.
 
 \section{Problématique}
+\begin{encadre}{Question centrale}
 \emph{Comment concevoir et déployer une plateforme capable de superviser une infrastructure Cloud, de détecter les menaces en quasi temps réel et de faciliter la réponse aux incidents ?}
+\end{encadre}
 
 \section{Objectifs}
 \begin{itemize}
@@ -137,7 +192,7 @@ On distingue classiquement trois modèles de services : l'infrastructure (IaaS),
 \caption{Répartition indicative des responsabilités}
 \begin{tabular}{lccc}
 \toprule
-Couche & IaaS & PaaS & SaaS \\
+\rowcolor{bleu} \tete{Couche} & \tete{IaaS} & \tete{PaaS} & \tete{SaaS} \\
 \midrule
 Données et identités & Client & Client & Client \\
 Application & Client & Client & Fournisseur \\
@@ -172,7 +227,7 @@ Le minage de cryptomonnaie consomme les ressources de la victime et gonfle sa fa
 \caption{Principales sources de journaux}
 \begin{tabularx}{\linewidth}{lX}
 \toprule
-Source & Contenu \\
+\rowcolor{bleu} \tete{Source} & \tete{Contenu} \\
 \midrule
 CloudTrail & Appels d'API du compte : qui, quoi, quand et depuis quelle adresse. Les accès aux objets S3 nécessitent les événements de données. \\
 VPC Flow Logs & Métadonnées des flux réseau. \\
@@ -207,7 +262,7 @@ Les travaux de la Cloud Security Alliance (\emph{Top Threats}) et de l'OWASP (\e
 \caption{Choix de la pile de supervision}
 \begin{tabularx}{\linewidth}{lXX}
 \toprule
-Solution & Atouts & Contraintes pour le projet \\
+\rowcolor{bleu} \tete{Solution} & \tete{Atouts} & \tete{Contraintes pour le projet} \\
 \midrule
 Wazuh & Pile intégrée, agents, module AWS, association ATT\&CK & Format de règles propre (XML) \\
 Elastic Security & Recherche puissante, règles nombreuses & Assemblage et ressources plus lourds \\
@@ -229,7 +284,7 @@ Nous avons retenu \textbf{Wazuh} pour sa mise en place intégrée, compatible av
 \section{Exigences}
 \begin{longtable}{>{\bfseries}p{1.2cm}p{12cm}}
 \toprule
-N° & Exigence \\
+\rowcolor{bleu} \tete{N°} & \tete{Exigence} \\
 \midrule
 E1 & L'infrastructure est déployée et détruite par le code. \\
 E2 & Les journaux Cloud, hôtes et conteneurs sont centralisés. \\
@@ -256,20 +311,20 @@ L'architecture suit les cinq couches du sujet : infrastructure supervisée, coll
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  box/.style={draw=bleu, rounded corners, thick, align=center, minimum height=1.1cm, text width=3.4cm, font=\small, fill=white},
-  arr/.style={-{Stealth[length=2.5mm]}, thick}]
-  \node[box] (web) {lab-web\\Falco + agent};
-  \node[box, below=0.6cm of web] (k8s) {lab-k8s (k3s)\\Falco + agent};
-  \node[box, below=0.6cm of k8s] (ct) {CloudTrail\\$\rightarrow$ compartiment S3};
-  \node[box, right=2.6cm of k8s] (wz) {Wazuh\\manager, indexer, dashboard};
-  \node[box, below=2.2cm of wz] (sh) {Shuffle\\(Docker, poste local)};
-  \node[box, left=2.6cm of sh] (resp) {Service de réponse\\désactivation de clé};
+  box/.style={draw=bleu, rounded corners, very thick, align=center, minimum height=1.1cm, text width=3.4cm, font=\small, fill=bleupale},
+  arr/.style={-{Stealth[length=2.5mm]}, very thick, draw=nuit!70}]
+  \node[box, draw=vert, fill=vert!10] (web) {lab-web\\Falco + agent};
+  \node[box, draw=vert, fill=vert!10, below=0.6cm of web] (k8s) {lab-k8s (k3s)\\Falco + agent};
+  \node[box, draw=orange2, fill=orange2!12, below=0.6cm of k8s] (ct) {CloudTrail\\$\rightarrow$ compartiment S3};
+  \node[box, draw=nuit, fill=bleu, text=white, right=2.6cm of k8s] (wz) {Wazuh\\manager, indexer, dashboard};
+  \node[box, draw=violet, fill=violet!12, below=2.2cm of wz] (sh) {Shuffle\\(Docker, poste local)};
+  \node[box, draw=violet, fill=violet!12, left=2.6cm of sh] (resp) {Service de réponse\\désactivation de clé};
   \draw[arr] (web.east) -- (wz.west);
   \draw[arr] (k8s.east) -- (wz.west);
   \draw[arr] (ct.east) -- (wz.west);
   \draw[arr] (wz) -- node[right, font=\footnotesize, align=left]{webhook\\tunnel SSH} (sh);
   \draw[arr] (sh) -- (resp);
-  \node[box, below=1.2cm of resp] (iam) {AWS IAM\\lab-dev-user};
+  \node[box, draw=orange2, fill=orange2!12, below=1.2cm of resp] (iam) {AWS IAM\\lab-dev-user};
   \draw[arr] (resp.south) -- node[right, font=\footnotesize]{désactive la clé} (iam.north);
 \end{tikzpicture}
 \caption{Architecture déployée}
@@ -281,7 +336,7 @@ L'architecture suit les cinq couches du sujet : infrastructure supervisée, coll
 \caption{Instances du laboratoire (région eu-north-1)}
 \begin{tabularx}{\linewidth}{llX}
 \toprule
-Nom & Type & Rôle \\
+\rowcolor{bleu} \tete{Nom} & \tete{Type} & \tete{Rôle} \\
 \midrule
 lab-web & t3.micro & Serveur web cible, IMDSv1 activé \\
 lab-k8s & t3.small & Nœud Kubernetes k3s pour les scénarios conteneurs \\
@@ -372,11 +427,11 @@ tags: [attack.defense_evasion, attack.t1562.008]
 \begin{longtable}{p{0.7cm}p{6.3cm}p{2cm}p{1.6cm}p{3cm}}
 \caption{Bibliothèque des règles de détection}\\
 \toprule
-N° & Règle & ATT\&CK & ID Wazuh & Validation \\
+\rowcolor{bleu} \tete{N°} & \tete{Règle} & \tete{ATT\&CK} & \tete{ID Wazuh} & \tete{Validation} \\
 \midrule
 \endfirsthead
 \toprule
-N° & Règle & ATT\&CK & ID Wazuh & Validation \\
+\rowcolor{bleu} \tete{N°} & \tete{Règle} & \tete{ATT\&CK} & \tete{ID Wazuh} & \tete{Validation} \\
 \midrule
 \endhead
 01 & Connexion console sans MFA & T1078.004 & 100101 & Synthétique \\
@@ -403,9 +458,12 @@ N° & Règle & ATT\&CK & ID Wazuh & Validation \\
 
 Au total, 17 des 19 règles ont été déclenchées par une activité effectuée dans le laboratoire, appels à blanc et tentative refusée compris.
 
+\capture{regles-wazuh}{Règles du projet chargées dans Wazuh}
+
 \section{Visualisation}
 Le dashboard Wazuh permet de filtrer les alertes du projet avec \texttt{rule.groups: pfa} et de les consulter par technique MITRE ATT\&CK. Aucun tableau de bord personnalisé d'inventaire ou de santé n'a été construit.
-\capture{dashboard-pfa}{Alertes du projet dans Wazuh}
+\capture{dashboard-pfa}{Tableau de bord des alertes du projet et techniques MITRE ATT\&CK}
+\capture{alertes-liste}{Liste des alertes du projet dans Threat Hunting}
 \capture{mitre-attack}{Vue MITRE ATT\&CK}
 
 % ---------------------------------------------------------------- 6
@@ -419,11 +477,11 @@ La démarche est de type \emph{purple team} : chaque attaque est menée en obser
 \begin{longtable}{p{0.8cm}p{5.6cm}p{2.9cm}p{2.2cm}p{2cm}}
 \caption{Scénarios, détection et délais}\\
 \toprule
-ID & Scénario & Règles & Détection & Délai (s) \\
+\rowcolor{bleu} \tete{ID} & \tete{Scénario} & \tete{Règles} & \tete{Détection} & \tete{Délai (s)} \\
 \midrule
 \endfirsthead
 \toprule
-ID & Scénario & Règles & Détection & Délai (s) \\
+\rowcolor{bleu} \tete{ID} & \tete{Scénario} & \tete{Règles} & \tete{Détection} & \tete{Délai (s)} \\
 \midrule
 \endhead
 S1 & Arrêt de CloudTrail & 100103 & 1/1 & 219 \\
@@ -449,13 +507,14 @@ S13 & Suppression de GuardDuty & 100115 & 1/1 & 334 \\
 \begin{tikzpicture}[x=0.032cm, y=0.46cm, font=\footnotesize]
   \foreach \s/\v/\y in {S1/219/13,S2/314/12,S3/173/11,S4/163/10,S5/5/9,S6/1/8,S7/5/7,S8/2/6,S9/95/5,S10/68/4,S11/351/3,S12/43/2,S13/334/1}{
     \node[left] at (0,\y) {\s};
-    \fill[bleu] (0,\y-0.32) rectangle (\v,\y+0.32);
+    \ifnum\v<10 \def\c{vert}\else\def\c{bleu}\fi
+    \fill[\c, rounded corners=1pt] (0,\y-0.32) rectangle (\v,\y+0.32);
     \node[right] at (\v,\y) {\v~s};
   }
   \draw[dashed, red] (300,0.4) -- (300,13.6) node[above]{5 min};
   \draw (0,0.4) -- (0,13.6);
 \end{tikzpicture}
-\caption{Délai de première alerte par scénario}
+\caption{Délai de première alerte par scénario (vert : hôtes et conteneurs ; bleu : CloudTrail)}
 \end{figure}
 
 Les sources hôtes et conteneurs sont détectées en 1 à 5~s. Les sources CloudTrail demandent de 43 à 351~s, car elles dépendent de la livraison des fichiers par AWS.
@@ -471,7 +530,7 @@ Sur la fenêtre de la première campagne (16~minutes), 41 alertes des règles du
 \caption{Analyse des faux positifs}
 \begin{tabularx}{\linewidth}{ccXl}
 \toprule
-Nombre & Règle & Origine & Traitement \\
+\rowcolor{bleu} \tete{Nombre} & \tete{Règle} & \tete{Origine} & \tete{Traitement} \\
 \midrule
 9 & 100111 & Interrogation des notifications par la console AWS & Service exclu \\
 1 & 100110 & Rôle de service AWS Resource Explorer & Rôles exclus \\
@@ -495,7 +554,7 @@ Le scénario S4 a montré qu'une lecture anonyme du compartiment public (répons
 \caption{Procédures de réponse}
 \begin{tabularx}{\linewidth}{lXl}
 \toprule
-Procédure & Actions principales & État \\
+\rowcolor{bleu} \tete{Procédure} & \tete{Actions principales} & \tete{État} \\
 \midrule
 PB-01 Clé compromise & Enrichir, ouvrir un ticket, désactiver la clé & Automatisée et testée \\
 PB-02 Compartiment exposé & Bloquer l'accès public, analyser les lectures & Rédigée \\
@@ -516,7 +575,7 @@ Un test avec une alerte synthétique visant un autre utilisateur a confirmé que
 \caption{Chronologie du scénario S14 (heures UTC)}
 \begin{tabular}{llr}
 \toprule
-Étape & Heure & Temps écoulé \\
+\rowcolor{bleu} \tete{Étape} & \tete{Heure} & \tete{Temps écoulé} \\
 \midrule
 Création de la clé par l'attaquant simulé & 15:27:25 & $\approx$ 2 s \\
 Alerte Wazuh 100104 & 15:32:55 & 332 s \\

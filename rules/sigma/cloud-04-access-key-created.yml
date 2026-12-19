@@ -4,7 +4,7 @@ status: experimental
 description: A new access key is created for an IAM user, a common persistence step after account compromise.
 references:
     - https://attack.mitre.org/techniques/T1098/001/
-author: PFA team
+author: MOHAMMED AYYADI
 date: 2026/12/05
 logsource:
     product: aws

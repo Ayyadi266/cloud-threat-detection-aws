@@ -43,3 +43,7 @@ __pycache__/
 
 # Local screenshots and demo video (not reviewed for sensitive data)
 PICS/
+
+# Compiled report (rebuild from rapport.tex)
+reports/latex/rapport.pdf
+"PICS - Copy/"

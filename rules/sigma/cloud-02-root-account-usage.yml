@@ -4,7 +4,7 @@ status: experimental
 description: Any API call made with the root account credentials.
 references:
     - https://attack.mitre.org/techniques/T1078/004/
-author: PFA team
+author: MOHAMMED AYYADI
 date: 2026/12/05
 logsource:
     product: aws

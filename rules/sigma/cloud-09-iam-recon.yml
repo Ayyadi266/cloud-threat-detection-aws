@@ -4,7 +4,7 @@ status: experimental
 description: Calls that dump the full IAM authorization model, typical of reconnaissance after a key theft.
 references:
     - https://attack.mitre.org/techniques/T1087/004/
-author: PFA team
+author: MOHAMMED AYYADI
 date: 2026/12/05
 logsource:
     product: aws

@@ -4,7 +4,7 @@ status: experimental
 description: Object reads from an IAM identity originating outside the VPC or private ranges, a possible exfiltration sign. Tune with a count threshold in the SIEM (for example more than 50 reads in 10 minutes).
 references:
     - https://attack.mitre.org/techniques/T1530/
-author: PFA team
+author: MOHAMMED AYYADI
 date: 2026/12/05
 logsource:
     product: aws

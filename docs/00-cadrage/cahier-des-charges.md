@@ -1,6 +1,6 @@
 # Cahier des charges (draft v0.1)
 
-Status: draft, pending supervisor validation (Pr. Jaadouni Hatim).
+Status: draft, pending supervisor validation.
 
 ## 1. Problem
 

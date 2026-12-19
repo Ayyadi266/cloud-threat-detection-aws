@@ -4,7 +4,7 @@ status: experimental
 description: Privilege escalation by attaching AdministratorAccess or PowerUserAccess to a user or role.
 references:
     - https://attack.mitre.org/techniques/T1098/003/
-author: PFA team
+author: MOHAMMED AYYADI
 date: 2026/12/05
 logsource:
     product: aws

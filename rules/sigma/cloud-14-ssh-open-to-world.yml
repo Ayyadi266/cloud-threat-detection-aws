@@ -4,7 +4,7 @@ status: experimental
 description: Ingress rule added that allows any IPv4 address, a firewall weakening step before brute force or lateral movement.
 references:
     - https://attack.mitre.org/techniques/T1562/007/
-author: PFA team
+author: MOHAMMED AYYADI
 date: 2026/12/05
 logsource:
     product: aws

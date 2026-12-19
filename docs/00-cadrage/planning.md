@@ -22,8 +22,8 @@ Estimated schedule. Weeks 1-2 and 5-6 come from the brief. The others are our es
 
 | Role | Owner | Phases |
 |---|---|---|
-| Infrastructure | Mohammed Ayyadi, Soufiane Lahfia | 1, 4 (attack setup) |
-| SIEM and detection | Mohammed Ayyadi, Soufiane Lahfia | 2, 3 |
-| Response and automation | Mohammed Ayyadi, Soufiane Lahfia | 5 |
-| Documentation and reporting | Mohammed Ayyadi, Soufiane Lahfia | Throughout |
+| Infrastructure | MOHAMMED AYYADI | 1, 4 (attack setup) |
+| SIEM and detection | MOHAMMED AYYADI | 2, 3 |
+| Response and automation | MOHAMMED AYYADI | 5 |
+| Documentation and reporting | MOHAMMED AYYADI | Throughout |
 

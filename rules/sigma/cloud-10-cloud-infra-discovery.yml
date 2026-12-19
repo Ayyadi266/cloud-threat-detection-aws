@@ -4,7 +4,7 @@ status: experimental
 description: Describe calls that map instances, networks and security groups. Alert when seen from a non-admin identity; tune with a count in the SIEM.
 references:
     - https://attack.mitre.org/techniques/T1580/
-author: PFA team
+author: MOHAMMED AYYADI
 date: 2026/12/05
 logsource:
     product: aws

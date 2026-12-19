@@ -4,7 +4,7 @@ status: experimental
 description: A shell started by the container runtime (kubectl exec or docker exec). Expected only during maintenance.
 references:
     - https://attack.mitre.org/techniques/T1609/
-author: PFA team
+author: MOHAMMED AYYADI
 date: 2026/12/05
 logsource:
     category: process_creation

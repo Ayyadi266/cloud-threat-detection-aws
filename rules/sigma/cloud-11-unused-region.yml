@@ -4,7 +4,7 @@ status: experimental
 description: Resources created or used in a region the organization does not use, often to avoid monitoring or to deploy miners unnoticed.
 references:
     - https://attack.mitre.org/techniques/T1535/
-author: PFA team
+author: MOHAMMED AYYADI
 date: 2026/12/05
 logsource:
     product: aws

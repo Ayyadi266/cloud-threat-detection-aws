@@ -4,7 +4,7 @@ status: experimental
 description: Known miner binaries or stratum mining-pool connection strings in process arguments.
 references:
     - https://attack.mitre.org/techniques/T1496/
-author: PFA team
+author: MOHAMMED AYYADI
 date: 2026/12/05
 logsource:
     category: process_creation

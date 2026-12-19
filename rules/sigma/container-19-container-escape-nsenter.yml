@@ -4,7 +4,7 @@ status: experimental
 description: Use of nsenter to enter the host namespaces (PID 1), a common container escape from a privileged container.
 references:
     - https://attack.mitre.org/techniques/T1611/
-author: PFA team
+author: MOHAMMED AYYADI
 date: 2026/12/05
 logsource:
     category: process_creation

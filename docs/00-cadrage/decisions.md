@@ -15,7 +15,7 @@ Each row is a technical or organizational choice. Status "Proposed" means the de
 | D-09 | Notifications | Notification log and ticket file; optional Slack webhook | Telegram, e-mail | Partial | No Slack webhook was provided. |
 | D-10 | Machine learning | Not in v1 | Isolation Forest, Elastic ML | Deferred | Optional in the brief. Revisit after Phase 4. |
 | D-11 | Report language | French | English | Done | Chosen by the student. |
-| D-12 | Team | Mohammed Ayyadi and Soufiane Lahfia (pair) | | Done | |
+| D-12 | Team | MOHAMMED AYYADI | | Done | |
 
 ## Constraints found during deployment
 

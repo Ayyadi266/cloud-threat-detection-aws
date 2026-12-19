@@ -4,7 +4,7 @@ status: experimental
 description: Bucket policy, ACL, or public access block changed so the bucket can be read publicly.
 references:
     - https://attack.mitre.org/techniques/T1530/
-author: PFA team
+author: MOHAMMED AYYADI
 date: 2026/12/05
 logsource:
     product: aws
